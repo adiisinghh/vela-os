@@ -1,0 +1,12 @@
+[Unit]
+Description=Initialize Arch pacman keyring on first boot
+ConditionPathExists=!/var/lib/vela/keyring-ready
+Before=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'pacman-key --init && pacman-key --populate archlinux && touch /var/lib/vela/keyring-ready'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

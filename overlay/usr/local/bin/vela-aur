@@ -15,7 +15,15 @@ for pkg in "$@"; do
     work="$(mktemp -d /var/tmp/vela-aur.XXXXXX)"
     trap 'rm -rf "$work"' RETURN
     echo "[vela-aur] fetching $pkg"
-    curl -fsSL "https://aur.archlinux.org/cgit/aur.git/snapshot/${pkg}.tar.gz" -o "$work/$pkg.tar.gz"
+    url="https://aur.archlinux.org/cgit/aur.git/snapshot/${pkg}.tar.gz"
+    for attempt in 1 2 3; do
+        if curl -fsSL --retry 3 --max-time 60 "$url" -o "$work/$pkg.tar.gz" \
+            && gzip -t "$work/$pkg.tar.gz" 2>/dev/null; then
+            break
+        fi
+        echo "[vela-aur] retry $attempt for $pkg"
+        sleep 2
+    done
     tar -xzf "$work/$pkg.tar.gz" -C "$work"
     chown -R aur:aur "$work"
     echo "[vela-aur] building $pkg as user aur"

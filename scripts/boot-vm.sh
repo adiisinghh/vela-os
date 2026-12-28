@@ -43,7 +43,12 @@ QEMU_ARGS=(
 )
 
 if [ "$UEFI" -eq 1 ]; then
-    QEMU_ARGS+=(-bios /usr/share/OVMF/OVMF_CODE.fd)
+    OVMF=""
+    for f in /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd /usr/share/qemu/OVMF.fd; do
+        [ -f "$f" ] && OVMF="$f" && break
+    done
+    [ -n "$OVMF" ] || { echo "OVMF firmware not found" >&2; exit 1; }
+    QEMU_ARGS+=(-bios "$OVMF")
 fi
 
 if [ "$GUI" -eq 1 ]; then

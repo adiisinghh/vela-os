@@ -1,23 +1,13 @@
 #!/usr/bin/env bash
 # Runs INSIDE the Vela OS image after official packages + overlay are copied.
 set -euo pipefail
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/bin:/bin:$PATH"
 
-echo "[vela] postinst: refreshing Arch keyring and restoring signature checks"
-cat > /tmp/pacman-bootstrap.conf <<'EOF'
-[options]
-Architecture = auto
-SigLevel = Never
-ParallelDownloads = 5
-[core]
-Include = /etc/pacman.d/mirrorlist
-[extra]
-Include = /etc/pacman.d/mirrorlist
-[multilib]
-Include = /etc/pacman.d/mirrorlist
-EOF
-pacman --config /tmp/pacman-bootstrap.conf -Sy --noconfirm archlinux-keyring
-pacman-key --populate archlinux
-rm -f /tmp/pacman-bootstrap.conf
+echo "[vela] postinst: refreshing Arch keyring (build sandbox uses SigLevel=Never;"
+echo "            final image restores Required and initializes keyring on first boot)"
+cp /etc/pacman.conf /tmp/pacman-final.conf
+sed -i 's/^SigLevel = .*/SigLevel = Never/' /etc/pacman.conf
+pacman -Sy --noconfirm archlinux-keyring
 
 echo "[vela] postinst: multilib / 32-bit runtime for Wine"
 pacman -S --needed --noconfirm lib32-mesa lib32-libldap lib32-gnutls lib32-alsa-lib lib32-vulkan-icd-loader
@@ -42,10 +32,14 @@ if [ -f /etc/vela/packages-aur.txt ]; then
 fi
 
 echo "[vela] postinst: enabling services"
-for svc in greetd.service NetworkManager.service systemd-timesyncd.service upower.service power-profiles-daemon.service bluetooth.service fstrim.timer; do
+mkdir -p /var/lib/vela
+for svc in greetd.service NetworkManager.service systemd-timesyncd.service upower.service power-profiles-daemon.service bluetooth.service fstrim.timer vela-keyring.service; do
     systemctl enable "$svc" || echo "[vela] warning: could not enable $svc"
 done
 systemctl disable waydroid-container.service 2>/dev/null || true
+
+cp /tmp/pacman-final.conf /etc/pacman.conf
+rm -f /tmp/pacman-final.conf
 
 echo "[vela] postinst: regenerating initramfs"
 mkinitcpio -P
