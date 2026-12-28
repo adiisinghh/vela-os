@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Runs INSIDE the image after systemd-sysusers/tmpfiles/preset-all/firstboot.
+set -euo pipefail
+
+cat > /etc/os-release <<'EOF'
+NAME="Vela OS"
+PRETTY_NAME="Vela OS 0.1.0 (Aurora)"
+ID=vela
+ID_LIKE=arch
+VERSION="0.1.0"
+VERSION_ID="0.1.0"
+VERSION_CODENAME=aurora
+HOME_URL="https://example.invalid/vela"
+BUG_REPORT_URL="https://example.invalid/vela/issues"
+EOF
+
+echo vela > /etc/hostname
+cat > /etc/hosts <<'EOF'
+127.0.0.1 localhost
+::1       localhost
+127.0.1.1 vela.localdomain vela
+EOF
+
+cat > /etc/issue <<'EOF'
+Vela OS 0.1.0 "Aurora" (Arch Linux) — \n \l
+EOF
+
+chmod 755 /usr/local/bin/vela-* /usr/local/bin/vela-aur /usr/local/bin/vela-session /usr/local/bin/vela-shell-wait 2>/dev/null || true
+systemctl enable greetd.service NetworkManager.service || true
+
+echo "[vela] finalize done"

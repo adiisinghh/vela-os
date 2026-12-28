@@ -1,0 +1,4 @@
+# Optional compatibility layers, NOT baked into the default image.
+# Install on a running Vela system with: vela-compat install <name>
+proton-ge-custom-bin   # GE-Proton (BSD-3-Clause; bundled parts keep their licenses)
+darling-bin            # Darling macOS preview (GPL-3.0, off by default)

@@ -1,0 +1,25 @@
+# Vela OS — labwc (light desktop)
+<theme>
+  <name>Vela</name>
+</theme>
+
+<font>
+  <name>Noto Sans</name>
+  <size>11</size>
+</font>
+
+<border>
+  <width>2</width>
+</border>
+
+<windowSwitcher show="yes">
+  <fields>
+    <field content="title" />
+  </fields>
+</windowSwitcher>
+
+<keybind key="A-F1"><action name="Execute" command="vela-launcher" /></keybind>
+<keybind key="W-L"><action name="Execute" command="loginctl lock-session" /></keybind>
+<keybind key="W-R"><action name="Execute" command="wofi --show run" /></keybind>
+<keybind key="A-F4"><action name="Close" /></keybind>
+<keybind key="W-Return"><action name="Execute" command="foot" /></keybind>

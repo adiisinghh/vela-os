@@ -1,0 +1,6 @@
+Defaults env_reset
+Defaults !visiblepw
+Defaults passwd_timeout=1
+Defaults timestamp_timeout=5
+
+%wheel ALL=(ALL:ALL) ALL

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Wait up to 20s for a Wayland compositor socket, then start the Vela shell.
+set -euo pipefail
+RUNTIME="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+SOCKET="${RUNTIME}/${WAYLAND_DISPLAY:-wayland-0}"
+
+for _ in $(seq 1 200); do
+    if [ -S "$SOCKET" ]; then
+        exec qs -c vela
+    fi
+    sleep 0.1
+done
+
+echo "vela-shell-wait: compositor socket $SOCKET never appeared" >&2
+exit 1

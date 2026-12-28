@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Vela OS session launcher. Invoked by greetd/tuigreet from the .desktop
+# session files in /usr/share/wayland-sessions.
+set -euo pipefail
+
+MODE="${1:-full}"
+WM="${2:-labwc}"
+
+export XDG_SESSION_TYPE=wayland
+export XDG_SESSION_DESKTOP="vela-${MODE}"
+export XDG_CURRENT_DESKTOP=VELA
+export QT_QPA_PLATFORM=wayland
+export KDE_SESSION_VERSION=6
+export VELA_MODE="$MODE"
+export VELA_WM="$WM"
+export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-0}"
+export MOZ_ENABLE_WAYLAND=1
+export SDL_VIDEODRIVER=wayland
+
+# Remove a stale socket from a previous session on this VT.
+rm -f "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/${WAYLAND_DISPLAY}" 2>/dev/null || true
+
+# Start the Vela Quickshell shell as soon as the compositor's socket appears.
+# Quickshell is a Wayland client; launching it before the compositor via this
+# waiter avoids a race without needing a compositor-specific autostart hook.
+( /usr/local/bin/vela-shell-wait ) &
+SHELL_PID=$!
+trap 'kill "$SHELL_PID" 2>/dev/null || true' EXIT
+
+# Authentication agent for polkit (used by udisks2, NetworkManager, pacman GUI).
+if [ -x /usr/lib/polkit-kde-authentication-agent-1 ]; then
+    /usr/lib/polkit-kde-authentication-agent-1 &
+elif [ -x /usr/libexec/polkit-gnome-authentication-agent-1 ]; then
+    /usr/libexec/polkit-gnome-authentication-agent-1 &
+fi
+
+case "$MODE/$WM" in
+    full/*)
+        exec kwin_wayland --xwayland
+        ;;
+    light/labwc)
+        exec labwc
+        ;;
+    light/sway)
+        exec sway
+        ;;
+    *)
+        echo "vela-session: unknown mode '$MODE/$WM'" >&2
+        exit 1
+        ;;
+esac

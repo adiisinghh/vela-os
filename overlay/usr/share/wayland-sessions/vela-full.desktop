@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Vela (Full — KWin + Quickshell)
+Comment=KDE Window Manager with the Vela Quickshell desktop
+Exec=/usr/local/bin/vela-session full
+Type=Application
+DesktopNames=VELA

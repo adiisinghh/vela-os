@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Light-desktop application launcher (Quickshell's own launcher is used in
+# the top bar; this gives labwc/sway a keyboard-driven alternative).
+exec wofi --show drun

@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Vela OS self-check — run inside a booted Vela system or the build chroot.
+set -uo pipefail
+
+fail=0
+ok()   { printf '  [ OK ] %s\n' "$1"; }
+warn() { printf '  [WARN] %s\n' "$1"; }
+bad()  { printf '  [FAIL] %s\n' "$1"; fail=$((fail+1)); }
+has()  { command -v "$1" >/dev/null 2>&1; }
+
+echo "=== Vela OS doctor ==="
+echo "[system]"
+cat /etc/os-release | grep -E '^(NAME|ID|VERSION|PRETTY_NAME)=' || true
+printf '  kernel: %s\n' "$(uname -r)"
+
+echo "[core]"
+for c in grub-probe pacman qs kwin_wayland labwc sway; do
+    has "$c" && ok "$c" || bad "$c missing"
+done
+
+echo "[shell]"
+shell_dir=""
+for d in /usr/share/vela/shell "$HOME/.config/quickshell/vela"; do
+    [ -f "$d/shell.qml" ] && shell_dir="$d" && break
+done
+[ -n "$shell_dir" ] && ok "Quickshell config: $shell_dir" || bad "Quickshell config missing"
+for f in Theme.qml VelaState.qml OverlayState.qml TopBar.qml Launcher.qml QuickSettings.qml PowerMenu.qml; do
+    [ -f "$shell_dir/$f" ] || bad "shell component $f missing"
+done
+
+echo "[sessions]"
+for f in vela-full.desktop vela-light-labwc.desktop vela-light-sway.desktop; do
+    [ -f "/usr/share/wayland-sessions/$f" ] && ok "$f" || bad "$f missing"
+done
+[ -f /etc/greetd/config.toml ] && ok "greetd config" || bad "greetd config missing"
+has greetctl && ok "greetctl" || warn "greetctl not found"
+
+echo "[effects]"
+find /usr/lib/x86_64-linux-gnu/qt6/plugins /usr/lib/qt/plugins /usr/lib/kwin /usr/share/kwin/effects -iname '*rounded*' -o -iname '*blur*' 2>/dev/null | head -5 | while read -r p; do ok "effect: $p"; done
+
+echo "[compatibility]"
+vela-compat status || true
+
+echo "[packaging]"
+grep -q '^SigLevel = Required' /etc/pacman.conf && ok "pacman signature verification enabled" || warn "pacman signature verification relaxed"
+pacman -Q archlinux-keyring 2>/dev/null || bad "archlinux-keyring missing"
+
+echo "=== done: $fail failure(s) ==="
+exit $((fail > 0))

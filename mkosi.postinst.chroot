@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Runs INSIDE the Vela OS image after official packages + overlay are copied.
+set -euo pipefail
+
+echo "[vela] postinst: refreshing Arch keyring and restoring signature checks"
+cat > /tmp/pacman-bootstrap.conf <<'EOF'
+[options]
+Architecture = auto
+SigLevel = Never
+ParallelDownloads = 5
+[core]
+Include = /etc/pacman.d/mirrorlist
+[extra]
+Include = /etc/pacman.d/mirrorlist
+[multilib]
+Include = /etc/pacman.d/mirrorlist
+EOF
+pacman --config /tmp/pacman-bootstrap.conf -Sy --noconfirm archlinux-keyring
+pacman-key --populate archlinux
+rm -f /tmp/pacman-bootstrap.conf
+
+echo "[vela] postinst: multilib / 32-bit runtime for Wine"
+pacman -S --needed --noconfirm lib32-mesa lib32-libldap lib32-gnutls lib32-alsa-lib lib32-vulkan-icd-loader
+
+echo "[vela] postinst: creating vela user"
+id -u vela >/dev/null 2>&1 || useradd -m -u 1000 -s /bin/zsh -G wheel,audio,video,input,storage,users,adm,systemd-journal vela
+echo 'vela:vela' | chpasswd
+passwd -l root
+mkdir -p /etc/skel/.config/quickshell /etc/skel/.config/vela
+ln -sfn /usr/share/vela/shell /etc/skel/.config/quickshell/vela
+cp -a /etc/skel/. /home/vela/
+chown -R vela:vela /home/vela
+chmod 755 /usr/local/bin/*
+
+echo "[vela] postinst: installing AUR components"
+if [ -f /etc/vela/packages-aur.txt ]; then
+    while read -r pkg; do
+        [ -z "$pkg" ] && continue
+        case "$pkg" in \#*) continue ;; esac
+        vela-aur "$pkg"
+    done < /etc/vela/packages-aur.txt
+fi
+
+echo "[vela] postinst: enabling services"
+for svc in greetd.service NetworkManager.service systemd-timesyncd.service upower.service power-profiles-daemon.service bluetooth.service fstrim.timer; do
+    systemctl enable "$svc" || echo "[vela] warning: could not enable $svc"
+done
+systemctl disable waydroid-container.service 2>/dev/null || true
+
+echo "[vela] postinst: regenerating initramfs"
+mkinitcpio -P
+
+echo "[vela] postinst: cleaning caches"
+pacman -Scc --noconfirm >/dev/null 2>&1 || true
+rm -rf /var/lib/aur/.cache /var/tmp/vela-aur.* /tmp/vela-aur.* 2>/dev/null || true
+
+echo "[vela] postinst done"

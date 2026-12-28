@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Vela (Light — labwc + Quickshell)
+Comment=Minimal stacking Wayland compositor with the Vela Quickshell desktop
+Exec=/usr/local/bin/vela-session light labwc
+Type=Application
+DesktopNames=VELA

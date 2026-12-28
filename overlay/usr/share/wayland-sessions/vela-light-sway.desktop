@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Vela (Light — sway + Quickshell)
+Comment=Tiling Wayland compositor with the Vela Quickshell desktop
+Exec=/usr/local/bin/vela-session light sway
+Type=Application
+DesktopNames=VELA

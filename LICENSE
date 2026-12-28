@@ -1,0 +1,12 @@
+Vela OS original code (shell/*.qml, overlay/usr/local/bin/vela-*, mkosi configs,
+scripts/*, config/*) is licensed under the GNU Lesser General Public License,
+version 3 (LGPL-3.0-only), as published by the Free Software Foundation.
+
+Documentation (README.md, docs/*) is licensed under CC BY-SA 4.0.
+
+Bundled third-party components keep their own licenses; see
+docs/COMPONENTS.md and docs/LICENSES.md for the full inventory, and
+/usr/share/licenses/ in the built image for upstream license texts.
+
+You should have received a copy of the GNU Lesser General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/lgpl-3.0.html>.

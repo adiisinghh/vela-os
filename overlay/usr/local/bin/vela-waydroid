@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Waydroid helper (GPL-3.0 upstream). Android apps run in a LXC container
+# sharing the host kernel; binder/ashmem modules must be available.
+set -euo pipefail
+
+cmd="${1:-status}"
+
+check_kernel() {
+    local missing=()
+    for m in binder_linux ashmem_linux; do
+        modprobe -nq "$m" 2>/dev/null || missing+=("$m")
+    done
+    if [ "${#missing[@]}" -gt 0 ]; then
+        echo "[vela-waydroid] kernel lacks ${missing[*]}; Android container needs these modules." >&2
+        echo "  A custom kernel with CONFIG_ANDROID_BINDER_IPC is required." >&2
+        return 1
+    fi
+}
+
+case "$cmd" in
+    status)
+        systemctl is-active waydroid-container.service || true
+        waydroid status 2>/dev/null || true
+        ;;
+    init)
+        check_kernel
+        systemctl enable --now waydroid-container.service
+        waydroid init -s GAPPS
+        echo "[vela-waydroid] initialized; start apps with 'waydroid app launch <pkg>'"
+        ;;
+    start)
+        check_kernel
+        systemctl start waydroid-container.service
+        waydroid session start
+        ;;
+    stop)
+        waydroid session stop || true
+        systemctl stop waydroid-container.service
+        ;;
+    *)
+        echo "usage: vela-waydroid {status|init|start|stop}" >&2
+        exit 2
+        ;;
+esac

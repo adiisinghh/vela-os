@@ -1,0 +1,9 @@
+images/
+overlay/usr/share/vela/shell/*.qml
+overlay/etc/vela/packages-aur.txt
+*.raw
+*.raw.zst
+*.efi
+*.vmlinuz
+*.initrd
+.qmlls.ini

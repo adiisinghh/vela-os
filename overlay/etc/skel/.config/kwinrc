@@ -1,0 +1,9 @@
+[Windows]
+BorderlessMaximizedWindows=false
+
+[Plugins]
+betterblurdx=Enabled
+roundedcorners=Enabled
+
+[Effect-RoundedCorners]
+roundness=12
