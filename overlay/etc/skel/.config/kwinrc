@@ -2,8 +2,13 @@
 BorderlessMaximizedWindows=false
 
 [Plugins]
+# Disable upstream Blur so Better Blur DX can own window/panel blur.
+blur=Disabled
+better_blur_dx=Enabled
 betterblurdx=Enabled
-roundedcorners=Enabled
+# KDE-Rounded-Corners (shapecorners) effect.
+kwin4_effect_shapecorners=Enabled
+shapecorners=Enabled
 
-[Effect-RoundedCorners]
+[Effect-Shapecorners]
 roundness=12

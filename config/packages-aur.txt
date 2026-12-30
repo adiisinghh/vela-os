@@ -2,4 +2,3 @@
 # Names, versions and licenses are tracked in docs/COMPONENTS.md.
 kwin-effect-rounded-corners
 kwin-effects-better-blur-dx
-umu-launcher-git

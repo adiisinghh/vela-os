@@ -19,7 +19,7 @@ the upstream projects; verify against the installed package metadata
 | GRUB | Start-up menu, BIOS + UEFI | Arch `[core]` `grub`; FlowOS also uses `TsunamiBoot` | GPL-3.0 |
 | Wine | Runs Windows apps (`wine`, 32-bit runtime via `[multilib]`) | Arch `[extra]`/`[multilib]` | LGPL-2.1-or-later |
 | Proton (GE-Proton) | Valve Wine-based runtime with GE patches (`proton-ge-custom-bin`, optional) | AUR / GloriousEggroll releases | BSD-3-Clause; bundled parts keep their own licenses |
-| umu-launcher | Starts Windows apps with Proton outside Steam (`umu-launcher-git`) | AUR / Open-Wine-Components | GPL-3.0 |
+| umu-launcher | Starts Windows apps with Proton outside Steam (`umu-launcher-git`, opt-in via `vela-compat install proton`) | AUR / Open-Wine-Components | GPL-3.0 |
 | Waydroid | Runs Android apps in a container (`waydroid`) | Arch `[extra]` | GPL-3.0 |
 | Darling | Runs Mac apps (preview, off by default: `darling-bin`) | AUR / Darling upstream | GPL-3.0 |
 

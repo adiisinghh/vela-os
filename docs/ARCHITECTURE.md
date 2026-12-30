@@ -16,7 +16,7 @@ scripts/build.sh
         │     ├─ refresh archlinux-keyring, restore SigLevel=Required
         │     ├─ enable [multilib], install 32-bit libs
         │     ├─ create vela user (uid 1000, wheel), copy skel
-        │     ├─ vela-aur → rounded corners, Better Blur DX, umu
+        │     ├─ vela-aur → rounded corners, Better Blur DX
         │     ├─ enable greetd/NetworkManager/PipeWire-adjacent services
         │     └─ mkinitcpio -P
         └─ mkosi.finalize.chroot (os-release, hostname, issue)
@@ -71,7 +71,7 @@ GRUB (BIOS or UEFI)
 
 - **Wine** baked in from Arch `[extra]` with `[multilib]` 32-bit runtime;
   `vela-compat install wine` creates a default prefix.
-- **GE-Proton + umu-launcher**: `umu-launcher-git` baked in from AUR;
+- **GE-Proton + umu-launcher**: `umu-launcher-git` opt-in from AUR;
   `vela-compat install proton` adds `proton-ge-custom-bin`.
 - **Waydroid** baked in from Arch `[extra]`, container service disabled until
   `vela-waydroid init` verifies binder/ashmem kernel support.

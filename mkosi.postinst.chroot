@@ -10,7 +10,9 @@ sed -i 's/^SigLevel = .*/SigLevel = Never/' /etc/pacman.conf
 pacman -Sy --noconfirm archlinux-keyring
 
 echo "[vela] postinst: multilib / 32-bit runtime for Wine"
-pacman -S --needed --noconfirm lib32-mesa lib32-libldap lib32-gnutls lib32-alsa-lib lib32-vulkan-icd-loader
+pacman -S --needed --noconfirm lib32-mesa lib32-libldap lib32-gnutls lib32-alsa-lib \
+    lib32-vulkan-icd-loader vulkan-swrast lib32-vulkan-swrast \
+    cmake extra-cmake-modules ninja vulkan-headers qt6-tools
 
 echo "[vela] postinst: creating vela user"
 id -u vela >/dev/null 2>&1 || useradd -m -u 1000 -s /bin/zsh -G wheel,audio,video,input,storage,users,adm,systemd-journal vela
@@ -23,6 +25,8 @@ chown -R vela:vela /home/vela
 chmod 755 /usr/local/bin/*
 
 echo "[vela] postinst: installing AUR components"
+df -h / /tmp /var/tmp | sed 's/^/  /'
+export TMPDIR=/var/tmp
 # makepkg -s invokes sudo pacman to install build dependencies; allow only
 # that during the build, then remove the rule before finalizing the image.
 echo 'aur ALL=(ALL) NOPASSWD: /usr/bin/pacman' > /etc/sudoers.d/aur-build
@@ -47,7 +51,11 @@ cp /tmp/pacman-final.conf /etc/pacman.conf
 rm -f /tmp/pacman-final.conf
 
 echo "[vela] postinst: regenerating initramfs"
-mkinitcpio -P
+if command -v mkinitcpio >/dev/null 2>&1; then
+    mkinitcpio -P
+else
+    echo "[vela] mkinitcpio unavailable; keeping mkosi-generated initrd"
+fi
 
 echo "[vela] postinst: cleaning caches"
 pacman -Scc --noconfirm >/dev/null 2>&1 || true

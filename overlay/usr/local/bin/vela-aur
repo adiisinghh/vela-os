@@ -10,6 +10,7 @@ fi
 [ $# -ge 1 ] || { echo "usage: vela-aur <pkgname> ..." >&2; exit 2; }
 
 id aur >/dev/null 2>&1 || useradd -r -m -s /usr/bin/nologin -d /var/lib/aur aur
+pacman -S --needed --noconfirm base-devel >/dev/null
 
 for pkg in "$@"; do
     work="$(mktemp -d /var/tmp/vela-aur.XXXXXX)"
