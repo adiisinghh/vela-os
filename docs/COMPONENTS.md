@@ -27,7 +27,7 @@ the upstream projects; verify against the installed package metadata
 
 | Project | Role | License |
 |---|---|---|
-| greetd + tuigreet (`greetd-tuigreet-git`) | Login screen with F3 desktop-session chooser | MIT (greetd), GPL-3.0 (tuigreet) |
+| greetd + Vela greeter | Login daemon + original curses session chooser (`vela-greeter`) | MIT (greetd), LGPL-3.0 (our greeter) |
 | NetworkManager, PipeWire, WirePlumber, UPower, polkit, systemd | Networking, audio, power, auth, init | GPL-2.0 / LGPL-2.1 (per project) |
 | SDDM | Installed KDE display manager (not active by default; greetd is used) | GPL-2.0 |
 | wofi, foot, grim, slurp, wl-clipboard | Light-desktop utilities | MIT / GPL-3.0 (per project) |

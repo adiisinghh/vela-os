@@ -57,7 +57,7 @@ loginctl        # verify the active Wayland session
 ```
 
 To test the graphical session, boot with `--gui` (or attach VNC) and pick a
-session in `tuigreet` with **F3**.
+session in `vela-greeter`.
 
 ## Installing to physical hardware
 

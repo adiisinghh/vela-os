@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Vela OS session launcher. Invoked by greetd/tuigreet from the .desktop
+# Vela OS session launcher. Invoked by greetd/vela-greeter from the .desktop
 # session files in /usr/share/wayland-sessions.
 set -euo pipefail
 

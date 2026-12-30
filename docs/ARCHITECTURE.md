@@ -16,7 +16,7 @@ scripts/build.sh
         │     ├─ refresh archlinux-keyring, restore SigLevel=Required
         │     ├─ enable [multilib], install 32-bit libs
         │     ├─ create vela user (uid 1000, wheel), copy skel
-        │     ├─ vela-aur → tuigreet, rounded corners, Better Blur DX, umu
+        │     ├─ vela-aur → rounded corners, Better Blur DX, umu
         │     ├─ enable greetd/NetworkManager/PipeWire-adjacent services
         │     └─ mkinitcpio -P
         └─ mkosi.finalize.chroot (os-release, hostname, issue)
@@ -34,7 +34,7 @@ mkosi installs **GRUB for both BIOS and UEFI** and emits a split UKI (`*.efi`,
 ```
 GRUB (BIOS or UEFI)
   → Linux + initramfs (mkinitcpio)
-  → systemd → greetd on vt1 → tuigreet
+  → systemd → greetd on vt1 → vela-greeter
       F3 session menu:
         [1] Vela (Full — KWin + Quickshell)
         [2] Vela (Light — labwc + Quickshell)

@@ -1,6 +1,5 @@
 # AUR packages built into the Vela OS image by mkosi.postinst.chroot.
 # Names, versions and licenses are tracked in docs/COMPONENTS.md.
-greetd-tuigreet-git
 kwin-effect-rounded-corners
 kwin-effects-better-blur-dx
 umu-launcher-git

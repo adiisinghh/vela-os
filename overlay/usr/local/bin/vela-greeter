@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Vela OS login greeter for greetd (LGPL-3.0).
+
+Presents a curses menu of desktop sessions from /usr/share/wayland-sessions,
+prompts for username/password, and drives greetd over its length-prefixed JSON
+Unix-socket IPC until the selected session is started.
+"""
+import configparser
+import glob
+import json
+import os
+import struct
+import subprocess
+import sys
+
+SOCK = os.environ.get("GREETD_SOCK", "/run/greetd.sock")
+SESSION_DIR = "/usr/share/wayland-sessions"
+
+
+def dialog(kind, text, *extra, height=12, width=72):
+    cmd = ["dialog", "--stdout", "--title", "Vela OS 0.1.0",
+           "--backtitle", "Director SentArc Labs",
+           f"--{kind}", text, str(height), str(width), *extra]
+    proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    if proc.returncode != 0:
+        raise SystemExit(0 if kind in ("menu", "inputbox", "passwordbox") else 1)
+    return proc.stdout.strip()
+
+
+def sessions():
+    items = []
+    for path in sorted(glob.glob(os.path.join(SESSION_DIR, "*.desktop"))):
+        cp = configparser.ConfigParser(interpolation=None)
+        cp.read(path, encoding="utf-8")
+        entry = cp.get("Desktop Entry", "Name", fallback=os.path.basename(path))
+        exec_line = cp.get("Desktop Entry", "Exec", fallback="")
+        if exec_line:
+            items.append((entry, exec_line))
+    if not items:
+        raise RuntimeError(f"no sessions in {SESSION_DIR}")
+    return items
+
+
+def send(sock, obj):
+    body = json.dumps(obj, separators=(",", ":")).encode("utf-8")
+    sock.sendall(struct.pack("=I", len(body)) + body)
+
+
+def recv(sock):
+    header = b""
+    while len(header) < 4:
+        chunk = sock.recv(4 - len(header))
+        if not chunk:
+            raise RuntimeError("greetd closed the connection")
+        header += chunk
+    length = struct.unpack("=I", header)[0]
+    body = b""
+    while len(body) < length:
+        chunk = sock.recv(length - len(body))
+        if not chunk:
+            raise RuntimeError("truncated greetd response")
+        body += chunk
+    return json.loads(body.decode("utf-8"))
+
+
+def main():
+    os.environ.setdefault("TERM", "linux")
+    choices = sessions()
+    menu_args = []
+    for i, (name, _) in enumerate(choices):
+        menu_args += [str(i), name]
+    idx = int(dialog("menu", "Choose a desktop session:", *menu_args,
+                     height=min(20, 7 + len(choices)), width=74) or 0)
+    selected = choices[idx][1]
+
+    username = dialog("inputbox", "Username:", "vela", height=8, width=50) or "vela"
+
+    import socket
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+        sock.connect(SOCK)
+        send(sock, {"type": "create_session", "username": username})
+
+        while True:
+            resp = recv(sock)
+            rtype = resp.get("type")
+            if rtype == "auth_message":
+                kind = resp.get("auth_message_type")
+                msg = resp.get("auth_message", "")
+                if kind == "secret":
+                    answer = dialog("passwordbox", msg, height=8, width=60)
+                elif kind == "visible":
+                    answer = dialog("inputbox", msg, height=8, width=60)
+                elif kind == "info":
+                    dialog("msgbox", msg, height=9, width=60)
+                    answer = None
+                else:  # error
+                    dialog("msgbox", msg, height=9, width=60)
+                    answer = None
+                send(sock, {"type": "post_auth_message_response", "response": answer})
+            elif rtype == "success":
+                send(sock, {
+                    "type": "start_session",
+                    "cmd": [selected],
+                    "env": [
+                        "XDG_SESSION_TYPE=wayland",
+                        "XDG_CURRENT_DESKTOP=VELA",
+                        "XDG_SESSION_DESKTOP=vela",
+                        "QT_QPA_PLATFORM=wayland",
+                    ],
+                })
+                return 0
+            elif rtype == "error":
+                dialog("msgbox", "Login failed: " + resp.get("description", "unknown error"),
+                       height=9, width=65)
+                return 1
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Exception as exc:
+        print(f"vela-greeter: {exc}", file=sys.stderr)
+        sys.exit(1)

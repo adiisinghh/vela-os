@@ -13,7 +13,7 @@ independent, auditable distribution.
 2. **Two tiers, one shell.** The same Vela Quickshell shell runs on the full
    KDE/KWin desktop and on the light labwc/sway desktops. Hardware that cannot
    comfortably run Plasma still gets a complete Vela desktop.
-3. **The user chooses at login.** `tuigreet` lists every session; no desktop is
+3. **The user chooses at login.** `vela-greeter` lists every session; no desktop is
    forced, and the user can switch WMs without reinstalling.
 4. **Compatibility is modular.** Wine, GE-Proton/umu, Waydroid, and Darling are
    installed and configurable through one tool (`vela-compat`), with heavy or

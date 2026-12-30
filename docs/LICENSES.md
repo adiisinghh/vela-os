@@ -17,7 +17,7 @@ the image or source tree.
 | GPL-2.0 | Linux kernel, GRUB, labwc | Provide corresponding source / written offer; keep kernel module license macros intact |
 | GPL-2.0-or-later / LGPL | KDE Plasma, KWin, Qt libraries | Keep license texts in `/usr/share/licenses/`; allow relinking of LGPL libraries |
 | LGPL-3.0 | Quickshell, Vela shell | Ship our QML sources + license; keep Quickshell unmodified or publish modifications |
-| GPL-3.0 | KDE-Rounded-Corners, Better Blur DX, umu-launcher, Waydroid, Darling (opt-in), greetd-tuigreet-git | Ship corresponding source of modified AUR packages; license texts in image |
+| GPL-3.0 | KDE-Rounded-Corners, Better Blur DX, umu-launcher, Waydroid, Darling (opt-in) | Ship corresponding source of modified AUR packages; license texts in image |
 | LGPL-2.1-or-later | Wine | Preserve Wine license notices |
 | BSD-3-Clause | GE-Proton (opt-in; `proton-ge-custom-bin`) | Retain BSD notice; bundled third-party parts (Wine, DXVK, VKD3D, ffmpeg, etc.) keep their own licenses |
 | MIT | sway, greetd, wlroots-based utilities | Retain copyright and permission notice |

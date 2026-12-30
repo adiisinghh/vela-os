@@ -25,7 +25,7 @@ sudo ./scripts/boot-vm.sh --uefi     # QEMU boot test (UEFI / OVMF)
 ```
 
 Login in the VM or on hardware with `vela` / `vela` (demo password — change it
-immediately with `passwd`). `tuigreet` lets you pick a desktop session with **F3**.
+immediately with `passwd`). `vela-greeter` presents a menu to pick a desktop session.
 
 Once booted:
 
