@@ -17,7 +17,7 @@ the upstream projects; verify against the installed package metadata
 | KDE-Rounded-Corners | Rounded window corners under KWin (`kwin-effect-rounded-corners`) | AUR; `kde-rounded-corners` upstream | GPL-3.0 |
 | Better Blur DX | Blur behind windows/panels (`kwin-effects-better-blur-dx`) | AUR; Better Blur DX upstream | GPL-3.0 |
 | GRUB | Start-up menu, BIOS + UEFI | Arch `[core]` `grub`; FlowOS also uses `TsunamiBoot` | GPL-3.0 |
-| Wine | Runs Windows apps (`wine`, 32-bit runtime via `[multilib]`) | Arch `[extra]`/`[multilib]` | LGPL-2.1-or-later |
+| Wine | Runs Windows apps (`wine`, 32-bit runtime via `[multilib]`, opt-in via `vela-compat install wine`) | Arch `[extra]`/`[multilib]` | LGPL-2.1-or-later |
 | Proton (GE-Proton) | Valve Wine-based runtime with GE patches (`proton-ge-custom-bin`, optional) | AUR / GloriousEggroll releases | BSD-3-Clause; bundled parts keep their own licenses |
 | umu-launcher | Starts Windows apps with Proton outside Steam (`umu-launcher-git`, opt-in via `vela-compat install proton`) | AUR / Open-Wine-Components | GPL-3.0 |
 | Waydroid | Runs Android apps in a container (`waydroid`) | Arch `[extra]` | GPL-3.0 |

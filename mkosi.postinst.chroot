@@ -9,9 +9,8 @@ cp /etc/pacman.conf /tmp/pacman-final.conf
 sed -i 's/^SigLevel = .*/SigLevel = Never/' /etc/pacman.conf
 pacman -Sy --noconfirm archlinux-keyring
 
-echo "[vela] postinst: multilib / 32-bit runtime for Wine"
-pacman -S --needed --noconfirm lib32-mesa lib32-libldap lib32-gnutls lib32-alsa-lib \
-    lib32-vulkan-icd-loader vulkan-swrast lib32-vulkan-swrast \
+echo "[vela] postinst: minimal multilib Vulkan provider + AUR build tools"
+pacman -S --needed --noconfirm vulkan-swrast lib32-vulkan-swrast \
     cmake extra-cmake-modules ninja vulkan-headers qt6-tools
 
 echo "[vela] postinst: creating vela user"

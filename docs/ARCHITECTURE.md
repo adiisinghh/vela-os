@@ -69,7 +69,7 @@ GRUB (BIOS or UEFI)
 
 ## Compatibility layers
 
-- **Wine** baked in from Arch `[extra]` with `[multilib]` 32-bit runtime;
+- **Wine** opt-in from Arch `[extra]` with `[multilib]` 32-bit runtime;
   `vela-compat install wine` creates a default prefix.
 - **GE-Proton + umu-launcher**: `umu-launcher-git` opt-in from AUR;
   `vela-compat install proton` adds `proton-ge-custom-bin`.

@@ -21,7 +21,7 @@ case "$cmd" in
     install)
         case "$arg" in
             wine)
-                pacman -S --needed --noconfirm wine lib32-mesa lib32-libldap lib32-gnutls lib32-alsa-lib
+                pacman -S --needed --noconfirm wine lib32-mesa lib32-libldap lib32-gnutls lib32-alsa-lib lib32-vulkan-icd-loader
                 echo "[vela-compat] creating default Wine prefix in ~/.local/share/vela/wineprefix"
                 user="${SUDO_USER:-${USER:-vela}}"
                 su -s /bin/bash "$user" -c 'WINEPREFIX="$HOME/.local/share/vela/wineprefix" wineboot -u'
