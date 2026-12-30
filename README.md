@@ -57,6 +57,7 @@ images/vela-0.1.0.img.raw.zst  →  QEMU test  →  bare metal
   FlowOS's binaries.
 - **License transparency:** see [docs/COMPONENTS.md](docs/COMPONENTS.md) and
   [docs/LICENSES.md](docs/LICENSES.md). Our own code is LGPL-3.0.
+- **Contributor:** Director SentArc Labs — see [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
 ## Docs
 

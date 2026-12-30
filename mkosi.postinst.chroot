@@ -23,6 +23,10 @@ chown -R vela:vela /home/vela
 chmod 755 /usr/local/bin/*
 
 echo "[vela] postinst: installing AUR components"
+# makepkg -s invokes sudo pacman to install build dependencies; allow only
+# that during the build, then remove the rule before finalizing the image.
+echo 'aur ALL=(ALL) NOPASSWD: /usr/bin/pacman' > /etc/sudoers.d/aur-build
+chmod 440 /etc/sudoers.d/aur-build
 if [ -f /etc/vela/packages-aur.txt ]; then
     while read -r pkg; do
         [ -z "$pkg" ] && continue
@@ -30,6 +34,7 @@ if [ -f /etc/vela/packages-aur.txt ]; then
         vela-aur "$pkg"
     done < /etc/vela/packages-aur.txt
 fi
+rm -f /etc/sudoers.d/aur-build
 
 echo "[vela] postinst: enabling services"
 mkdir -p /var/lib/vela
